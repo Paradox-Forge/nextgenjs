@@ -1,0 +1,40 @@
+{
+  "name": "nextgenjs-compiler",
+  "version": "1.2.1",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepublishOnly": "npm run build"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@babel/core": "^7.27.2",
+    "@babel/generator": "^7.27.2",
+    "@babel/parser": "^7.27.2",
+    "@babel/traverse": "^7.27.2",
+    "@babel/types": "^7.27.2"
+  },
+  "peerDependencies": {
+    "vite": "^5.0.0 || ^6.0.0"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "keywords": [
+    "vite",
+    "plugin",
+    "jsx",
+    "nextgenjs"
+  ]
+}
