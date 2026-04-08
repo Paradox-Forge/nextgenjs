@@ -10,6 +10,7 @@ export interface ButtonProps {
     onClick?: () => void;
     leftIcon?: any;
     rightIcon?: any;
+    class?: string;
 }
-export declare function Button({ variant, size, colorScheme, gradient, isLoading, disabled, children, onClick, leftIcon, rightIcon, }: ButtonProps): import("nextgenjs").Renderable;
+export declare function Button({ variant, size, colorScheme, gradient, isLoading, disabled, children, onClick, leftIcon, rightIcon, class: className, }: ButtonProps): import("nextgenjs").Renderable;
 //# sourceMappingURL=Button.d.ts.map

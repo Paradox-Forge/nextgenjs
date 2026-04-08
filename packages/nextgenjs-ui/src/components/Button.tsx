@@ -11,6 +11,7 @@ export interface ButtonProps {
   onClick?: () => void;
   leftIcon?: any;
   rightIcon?: any;
+  class?: string;
 }
 
 export function Button({
@@ -24,6 +25,7 @@ export function Button({
   onClick,
   leftIcon,
   rightIcon,
+  class: className = '',
 }: ButtonProps) {
   const isL = typeof isLoading === 'function' ? isLoading : () => isLoading;
   const isD = typeof disabled === 'function' ? disabled : () => disabled;
@@ -92,7 +94,7 @@ export function Button({
     <button
       click={() => !isL() && !isD() && onClick?.()}
       disabled={isD() || isL()}
-      class={`${baseStyles} ${sizeStyles[size]} ${variantStyles[variant]}`}
+      class={`${baseStyles} ${sizeStyles[size]} ${variantStyles[variant]} ${className}`}
     >
       {isL() ? (
         <span class={css`margin-right: 0.5rem; animation: spin 1s linear infinite;`}>

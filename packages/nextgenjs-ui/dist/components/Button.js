@@ -1,6 +1,6 @@
 import { jsx as _jsx, jsxs as _jsxs } from "nextgenjs/jsx-runtime";
 import { css } from "nextgenjs";
-export function Button({ variant = 'solid', size = 'md', colorScheme = 'primary', gradient = 'primary', isLoading = false, disabled = false, children, onClick, leftIcon, rightIcon, }) {
+export function Button({ variant = 'solid', size = 'md', colorScheme = 'primary', gradient = 'primary', isLoading = false, disabled = false, children, onClick, leftIcon, rightIcon, class: className = '', }) {
     const isL = typeof isLoading === 'function' ? isLoading : () => isLoading;
     const isD = typeof disabled === 'function' ? disabled : () => disabled;
     const baseStyles = css `
@@ -60,6 +60,6 @@ export function Button({ variant = 'solid', size = 'md', colorScheme = 'primary'
       }
     `,
     };
-    return (_jsxs("button", { click: () => !isL() && !isD() && onClick?.(), disabled: isD() || isL(), class: `${baseStyles} ${sizeStyles[size]} ${variantStyles[variant]}`, children: [isL() ? (_jsx("span", { class: css `margin-right: 0.5rem; animation: spin 1s linear infinite;`, children: "\u21BB" })) : leftIcon && (_jsx("span", { class: css `margin-right: 0.5rem;`, children: leftIcon })), children, !isL() && rightIcon && (_jsx("span", { class: css `margin-left: 0.5rem;`, children: rightIcon }))] }));
+    return (_jsxs("button", { click: () => !isL() && !isD() && onClick?.(), disabled: isD() || isL(), class: `${baseStyles} ${sizeStyles[size]} ${variantStyles[variant]} ${className}`, children: [isL() ? (_jsx("span", { class: css `margin-right: 0.5rem; animation: spin 1s linear infinite;`, children: "\u21BB" })) : leftIcon && (_jsx("span", { class: css `margin-right: 0.5rem;`, children: leftIcon })), children, !isL() && rightIcon && (_jsx("span", { class: css `margin-left: 0.5rem;`, children: rightIcon }))] }));
 }
 //# sourceMappingURL=Button.js.map
