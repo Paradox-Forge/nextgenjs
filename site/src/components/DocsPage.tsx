@@ -74,8 +74,8 @@ const DocsPage: React.FC<DocsPageProps> = ({
       // Use a single pass or careful ordering to prevent matching digits inside injected HTML tags
       // We'll use unique placeholders for numbers to avoid the "400" Tailwind class conflict
       return escaped
-        .replace(/\/\/.*$/gm, '<span class="text-zinc-500">$&</span>')
-        .replace(/(&quot;.*?&quot;|&#039;.*?&#039;|\`.*?\`)/g, '<span class="text-yellow-200">$&</span>')
+        .replace(/\/\/.*$/gm, '<span class="text-emerald-500/50 italic">$&</span>')
+        .replace(/(&quot;.*?&quot;|&#039;.*?&#039;|\`.*?\`)/g, '<span class="text-orange-200">$&</span>')
         .replace(/\b(const|let|var|function|export|import|from|return|if|else|for|while|class|new|async|await|type|interface|default)\b/g, '<span class="text-emerald-400">$1</span>')
         .replace(/\b(\$|derive|watch|untrack|state|createRouter|RouterView|render|createApp|css)\b/g, '<span class="text-cyan-400">$1</span>')
         .replace(/\b(true|false|null|undefined)\b/g, '<span class="text-purple-400">$1</span>')
@@ -310,15 +310,30 @@ const DocsPage: React.FC<DocsPageProps> = ({
                 </div>
 
                 <section className="space-y-4">
-                  <h2 className="text-2xl font-bold text-emerald-400">{t('render_to_string')}</h2>
-                  <p className="text-zinc-400">{t('render_to_string_desc')}</p>
-                  <CodeBlock code={`import { renderToString } from "nextgenjs/server";\n\nconst html = await renderToString(<App />);\nconsole.log(html); // "<div>...</div>"`} />
+                  <h2 className="text-2xl font-bold text-emerald-400">{t('ssr_how_it_works')}</h2>
+                  <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800">
+                    <pre className="text-sm text-zinc-300 whitespace-pre-line leading-relaxed">
+                      {t('ssr_how_it_works_desc')}
+                    </pre>
+                  </div>
                 </section>
 
                 <section className="space-y-4">
-                  <h2 className="text-2xl font-bold text-emerald-400">{t('hydration')}</h2>
+                  <h2 className="text-2xl font-bold text-emerald-400">{t('ssr_example_server')}</h2>
+                  <p className="text-zinc-400">{t('render_to_string_desc')}</p>
+                  <CodeBlock code={`import express from "express";\nimport { renderToString } from "nextgenjs/server";\nimport { App } from "./src/App";\n\nconst server = express();\n\nserver.get("*", async (req, res) => {\n  const appHtml = await renderToString(<App />);\n  \n  res.send(\`\n    <html>\n      <head><title>NextGenJS SSR</title></head>\n      <body>\n        <div id="root">\${appHtml}</div>\n        <script src="/client.js"></script>\n      </body>\n    </html>\n  \`);\n});\n\nserver.listen(3000);`} />
+                </section>
+
+                <section className="space-y-4">
+                  <h2 className="text-2xl font-bold text-emerald-400">{t('ssr_example_client')}</h2>
                   <p className="text-zinc-400">{t('hydration_desc')}</p>
-                  <CodeBlock code={`import { hydrate } from "nextgenjs";\n\nhydrate(<App />, document.getElementById("root"));`} />
+                  <CodeBlock code={`import { hydrate } from "nextgenjs";\nimport { App } from "./App";\n\n// hydrate, mevcut HTML'i tarar ve sinyalleri bağlar\nhydrate(<App />, document.getElementById("root"));`} />
+                </section>
+
+                <section className="space-y-4">
+                  <h2 className="text-2xl font-bold text-emerald-400">{t('ssr_full_example')}</h2>
+                  <p className="text-zinc-400">SSR ile reaktif bir sayacı nasıl render ederiz?</p>
+                  <CodeBlock code={`// src/App.tsx\nexport function App() {\n  const count = $(0);\n  return (\n    <button click={() => count(c => c + 1)}>\n      Count: {count()}\n    </button>\n  );\n}\n\n// Sunucuda üretilen HTML: <button>Count: 0</button>\n// İstemcide hydrate sonrası: Buton tıklanabilir ve reaktif hale gelir.`} />
                 </section>
               </div>
             )}
