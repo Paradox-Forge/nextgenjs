@@ -1,0 +1,35 @@
+{
+  "name": "create-nextgenjs",
+  "version": "1.0.0",
+  "description": "CLI to bootstrap NextGenJS applications",
+  "type": "module",
+  "bin": {
+    "create-nextgenjs": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "cli",
+    "nextgenjs",
+    "scaffold"
+  ],
+  "author": "NextGenJS Team",
+  "license": "MIT",
+  "dependencies": {
+    "inquirer": "^9.2.15",
+    "picocolors": "^1.0.0",
+    "fs-extra": "^11.2.0"
+  },
+  "devDependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/inquirer": "^9.0.7",
+    "@types/node": "^20.11.24",
+    "typescript": "^5.3.3"
+  },
+  "files": [
+    "dist",
+    "templates"
+  ]
+}

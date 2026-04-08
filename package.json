@@ -6,15 +6,17 @@
   "workspaces": [
     "packages/nextgenjs",
     "packages/compiler",
+    "packages/create-nextgenjs",
     "example"
   ],
   "scripts": {
     "build": "tsc -b",
     "typecheck": "tsc -b --pretty",
     "dev": "vite --config example/vite.config.ts",
-    "build:packages": "tsc -b packages/nextgenjs packages/compiler",
+    "build:packages": "tsc -b packages/nextgenjs packages/compiler packages/create-nextgenjs",
     "publish:nextgenjs": "npm publish --workspace packages/nextgenjs --access public",
-    "publish:compiler": "npm publish --workspace packages/compiler --access public"
+    "publish:compiler": "npm publish --workspace packages/compiler --access public",
+    "publish:cli": "npm publish --workspace packages/create-nextgenjs --access public"
   },
   "devDependencies": {
     "@babel/core": "^7.27.1",
