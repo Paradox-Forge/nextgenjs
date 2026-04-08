@@ -54,14 +54,19 @@ function mountDynamic(factory, parent, anchor, owner) {
     const activeOwner = owner ?? getCurrentOwner();
     let current = [];
     const stop = watch(() => {
-        for (const result of current) {
-            result.dispose();
-            detachNodes(result.nodes);
+        try {
+            for (const result of current) {
+                result.dispose();
+                detachNodes(result.nodes);
+            }
+            const value = activeOwner ? withOwner(activeOwner, factory) : factory();
+            const normalized = normalizeValue(value)
+                .filter((entry) => entry !== false && entry !== null && entry !== undefined);
+            current = normalized.map((entry) => mountChild(entry, parent, end, activeOwner));
         }
-        const value = activeOwner ? withOwner(activeOwner, factory) : factory();
-        current = normalizeValue(value)
-            .filter((entry) => entry !== false && entry !== null && entry !== undefined)
-            .map((entry) => mountChild(entry, parent, end, activeOwner));
+        catch (error) {
+            console.error("NextGenJS: Error in dynamic mount:", error);
+        }
     });
     return {
         nodes: [start, end],
@@ -97,6 +102,9 @@ function mountFragment(children, parent, anchor, owner) {
     };
 }
 function mountElement(vnode, parent, anchor, owner) {
+    if (typeof vnode.type !== "string") {
+        throw new Error("mountElement requires a string tag name.");
+    }
     const element = document.createElement(vnode.type);
     const props = vnode.props ?? {};
     const childResults = [];
@@ -106,17 +114,32 @@ function mountElement(vnode, parent, anchor, owner) {
         if (key === "children") {
             continue;
         }
-        if (key.startsWith("on") && typeof value === "function") {
-            const eventName = key.slice(2).toLowerCase();
-            const handler = value;
+        const lowerKey = key.toLowerCase();
+        const isEvent = typeof value === "function" && (lowerKey.startsWith("on") ||
+            ["click", "input", "change", "submit", "focus", "blur", "keydown", "keyup", "keypress"].includes(lowerKey));
+        if (isEvent) {
+            const eventName = lowerKey.startsWith("on") ? lowerKey.slice(2) : lowerKey;
+            const handler = (e) => {
+                try {
+                    activeOwner ? withOwner(activeOwner, () => value(e)) : value(e);
+                }
+                catch (error) {
+                    console.error("NextGenJS: Error in event handler:", error);
+                }
+            };
             element.addEventListener(eventName, handler);
             cleanup.push(() => element.removeEventListener(eventName, handler));
             continue;
         }
         if (typeof value === "function") {
             cleanup.push(watch(() => {
-                const attrValue = activeOwner ? withOwner(activeOwner, value) : value();
-                setAttribute(element, key, attrValue);
+                try {
+                    const attrValue = activeOwner ? withOwner(activeOwner, value) : value();
+                    setAttribute(element, key, attrValue);
+                }
+                catch (error) {
+                    console.error("NextGenJS: Error updating attribute:", key, error);
+                }
             }));
             continue;
         }
@@ -139,41 +162,56 @@ function mountElement(vnode, parent, anchor, owner) {
     };
 }
 function mountChild(child, parent, anchor, ownerOverride) {
-    if (typeof child === "function") {
-        return mountDynamic(child, parent, anchor, ownerOverride);
+    try {
+        if (typeof child === "function") {
+            return mountDynamic(child, parent, anchor, ownerOverride);
+        }
+        if (isPrimitive(child)) {
+            const text = document.createTextNode(String(child));
+            parent.insertBefore(text, anchor);
+            return {
+                nodes: [text],
+                dispose: () => text.remove()
+            };
+        }
+        if (Array.isArray(child)) {
+            return mountFragment(child, parent, anchor, ownerOverride);
+        }
+        if (!isVNode(child)) {
+            const comment = document.createComment("ng-empty");
+            parent.insertBefore(comment, anchor);
+            return {
+                nodes: [comment],
+                dispose: () => comment.remove()
+            };
+        }
+        if (child.type === Fragment) {
+            return mountFragment(child.props?.children ?? [], parent, anchor, ownerOverride);
+        }
+        if (typeof child.type === "function") {
+            return mountComponent(child.type, child.props ?? {}, parent, anchor, ownerOverride);
+        }
+        return mountElement(child, parent, anchor, ownerOverride);
     }
-    if (isPrimitive(child)) {
-        const text = document.createTextNode(String(child));
-        parent.insertBefore(text, anchor);
-        return {
-            nodes: [text],
-            dispose: () => text.remove()
-        };
+    catch (error) {
+        console.error("NextGenJS: Error mounting child:", error, child);
+        throw error;
     }
-    if (Array.isArray(child)) {
-        return mountFragment(child, parent, anchor, ownerOverride);
-    }
-    if (!isVNode(child)) {
-        const comment = document.createComment("ng-empty");
-        parent.insertBefore(comment, anchor);
-        return {
-            nodes: [comment],
-            dispose: () => comment.remove()
-        };
-    }
-    if (child.type === Fragment) {
-        return mountFragment(child.props.children ?? [], parent, anchor, ownerOverride);
-    }
-    if (typeof child.type === "function") {
-        return mountComponent(child.type, child.props, parent, anchor, ownerOverride);
-    }
-    const result = mountElement(child, parent, anchor, ownerOverride);
-    return result;
 }
 export function render(child, container) {
-    container.textContent = "";
-    const mounted = mountChild(child, container, null);
-    return () => mounted.dispose();
+    if (!container) {
+        console.error("NextGenJS: Container element not found!");
+        return () => { };
+    }
+    try {
+        container.textContent = "";
+        const mounted = mountChild(child, container, null);
+        return () => mounted.dispose();
+    }
+    catch (error) {
+        console.error("NextGenJS: Critical error during render:", error);
+        return () => { };
+    }
 }
 function escapeHtml(value) {
     return value

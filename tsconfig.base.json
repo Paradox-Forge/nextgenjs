@@ -21,6 +21,7 @@
       "nextgenjs/runtime": ["packages/nextgenjs/src/runtime.ts"],
       "nextgenjs/jsx-runtime": ["packages/nextgenjs/src/runtime/jsx-runtime.ts"],
       "nextgenjs-compiler": ["packages/compiler/src/index.ts"],
+      "nextgenjs-ui": ["packages/nextgenjs-ui/src/index.ts"],
       "nextgenjs/*": ["packages/nextgenjs/src/*/index.ts"]
     }
   }

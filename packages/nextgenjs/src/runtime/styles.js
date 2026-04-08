@@ -25,7 +25,8 @@ function ensureStyleElement() {
     if (!styleElement) {
         styleElement = document.createElement("style");
         styleElement.id = STYLE_ELEMENT_ID;
-        document.head.appendChild(styleElement);
+        const target = document.head || document.documentElement;
+        target.appendChild(styleElement);
     }
     return styleElement;
 }

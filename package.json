@@ -7,13 +7,14 @@
     "packages/nextgenjs",
     "packages/compiler",
     "packages/create-nextgenjs",
+    "packages/nextgenjs-ui",
     "example"
   ],
   "scripts": {
     "build": "tsc -b",
     "typecheck": "tsc -b --pretty",
     "dev": "vite --config example/vite.config.ts",
-    "build:packages": "tsc -b packages/nextgenjs packages/compiler packages/create-nextgenjs",
+    "build:packages": "tsc -b packages/nextgenjs packages/compiler packages/create-nextgenjs packages/nextgenjs-ui",
     "publish:nextgenjs": "npm publish --workspace packages/nextgenjs --access public",
     "publish:compiler": "npm publish --workspace packages/compiler --access public",
     "publish:cli": "npm publish --workspace packages/create-nextgenjs --access public"

@@ -23,6 +23,9 @@ class ReactiveComputation {
         try {
             this.fn();
         }
+        catch (error) {
+            console.error("NextGenJS: Error in reactive computation:", error);
+        }
         finally {
             activeComputation = previous;
             this.queued = false;
@@ -55,11 +58,24 @@ class ReactiveComputation {
         this.deps.clear();
     }
 }
+// DevTools Hooks
+const __NEXTGEN_DEVTOOLS__ = typeof window !== "undefined" ? (window.__NEXTGEN_DEVTOOLS__ = window.__NEXTGEN_DEVTOOLS__ || {
+    signals: new Map(),
+    computations: new Set(),
+    emit: (event, data) => {
+        window.dispatchEvent(new CustomEvent(`nextgen:${event}`, { detail: data }));
+    }
+}) : null;
 class ReactiveValue {
     value;
     subscribers = new Set();
+    id = Math.random().toString(36).substr(2, 9);
     constructor(value) {
         this.value = value;
+        if (__NEXTGEN_DEVTOOLS__) {
+            __NEXTGEN_DEVTOOLS__.signals.set(this.id, { value });
+            __NEXTGEN_DEVTOOLS__.emit("signal:create", { id: this.id, value });
+        }
     }
     get() {
         if (activeComputation) {
@@ -68,17 +84,27 @@ class ReactiveValue {
         return this.value;
     }
     set(next) {
-        const resolved = typeof next === "function" ? next(this.value) : next;
+        const resolved = (typeof next === "function" && !next.__isSignal) ? next(this.value) : next;
         if (Object.is(resolved, this.value)) {
             return this.value;
         }
         this.value = resolved;
+        if (__NEXTGEN_DEVTOOLS__) {
+            __NEXTGEN_DEVTOOLS__.signals.set(this.id, { value: this.value });
+            __NEXTGEN_DEVTOOLS__.emit("signal:update", { id: this.id, value: this.value });
+        }
         this.flush();
         return this.value;
     }
     flush() {
-        for (const subscriber of [...this.subscribers]) {
-            subscriber.notify();
+        // Notify all subscribers
+        const subs = [...this.subscribers];
+        if (subs.length > 0) {
+            // We don't clear subscribers here because they are cleared 
+            // when the computation runs (this.cleanupDependencies())
+            for (const subscriber of subs) {
+                subscriber.notify();
+            }
         }
     }
 }
@@ -103,6 +129,7 @@ export function $(initial) {
         }
         return cell.set(value);
     });
+    accessor.__isSignal = true;
     return accessor;
 }
 export function watch(fn, cleanupBucket = []) {
@@ -146,6 +173,7 @@ function getPropertyCell(target, key) {
     return cell;
 }
 export function trackProperty(target, key) {
+    // console.log("NextGenJS: Tracking property:", key);
     getPropertyCell(target, key).get();
 }
 export function triggerProperty(target, key) {
