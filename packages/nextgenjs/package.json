@@ -1,6 +1,6 @@
 {
   "name": "nextgenjs",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "type": "module",
   "description": "Minimal native meta-framework with fine-grained reactivity and JSX support",
   "scripts": {

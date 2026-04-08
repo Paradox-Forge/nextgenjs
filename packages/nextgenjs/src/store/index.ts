@@ -48,6 +48,16 @@ export function state<T extends object>(source: T): T {
       if (!Object.is(previous, rawValue)) {
         triggerProperty(target, key);
         
+        // DevTools Hook
+        if ((window as any).__NEXTGEN_DEVTOOLS__) {
+          (window as any).__NEXTGEN_DEVTOOLS__.emit("state:update", { 
+            target, 
+            key, 
+            value: rawValue, 
+            previous 
+          });
+        }
+
         // If it's a new property, trigger keys update
         if (previous === undefined) {
           triggerProperty(target, "_keys");

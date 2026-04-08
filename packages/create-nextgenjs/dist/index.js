@@ -74,10 +74,10 @@ async function init() {
             "preview": "vite preview"
         },
         dependencies: {
-            "nextgenjs": "^1.2.1"
+            "nextgenjs": "latest"
         },
         devDependencies: {
-            "nextgenjs-compiler": "^1.2.1",
+            "nextgenjs-compiler": "latest",
             "vite": "^6.3.5"
         }
     };

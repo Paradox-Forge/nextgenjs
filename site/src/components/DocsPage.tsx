@@ -47,6 +47,10 @@ const DocsPage: React.FC<DocsPageProps> = ({
     { id: 'reactivity', title: t('reactivity_title'), icon: <Zap className="w-4 h-4" /> },
     { id: 'state', title: t('state_title'), icon: <Layers className="w-4 h-4" /> },
     { id: 'routing', title: t('routing_title'), icon: <Rocket className="w-4 h-4" /> },
+    { id: 'ssr', title: t('ssr_title'), icon: <Box className="w-4 h-4" /> },
+    { id: 'devtools', title: t('devtools_title'), icon: <Zap className="w-4 h-4" /> },
+    { id: 'ui-library', title: t('ui_library_title'), icon: <Layers className="w-4 h-4" /> },
+    { id: 'typescript', title: t('typescript_title'), icon: <Layers className="w-4 h-4" /> },
     { id: 'styling', title: t('styling_title'), icon: <Box className="w-4 h-4" /> },
     { id: 'roadmap', title: t('roadmap_title'), icon: <Rocket className="w-4 h-4" /> },
     { id: 'examples', title: t('examples'), icon: <Box className="w-4 h-4" /> },
@@ -272,12 +276,126 @@ const DocsPage: React.FC<DocsPageProps> = ({
               <div className="space-y-8">
                 <div>
                   <h1 className="text-4xl font-bold mb-4 tracking-tight">{t('routing_title')}</h1>
-                  <p className="text-zinc-400 text-lg leading-relaxed">{t('routing_desc')}</p>
+                  <p className="text-zinc-400 text-lg leading-relaxed">
+                    {t('routing_advanced_desc')}
+                  </p>
                 </div>
 
                 <section className="space-y-4">
-                  <h2 className="text-2xl font-bold text-emerald-400">{t('def_routes')}</h2>
-                  <CodeBlock code={`import { createRouter, RouterView } from "nextgenjs";\n\nconst router = createRouter({\n  routes: [\n    { path: "/", component: Home },\n    { path: "/about", component: About }\n  ]\n});\n\nfunction App() {\n  return (\n    <div>\n      <nav>\n        <button click={() => router.push("/")}>Home</button>\n        <button click={() => router.push("/about")}>About</button>\n      </nav>\n      <RouterView router={router} />\n    </div>\n  );\n}`} />
+                  <h2 className="text-2xl font-bold text-emerald-400">{t('nested_routes')}</h2>
+                  <p className="text-zinc-400">{t('nested_routes_desc')}</p>
+                  <CodeBlock code={`const router = createRouter({\n  routes: [\n    {\n      path: "/admin",\n      component: AdminLayout,\n      children: [\n        { path: "/users", component: UserList },\n        { path: "/settings", component: Settings }\n      ]\n    }\n  ]\n});`} />
+                </section>
+
+                <section className="space-y-4">
+                  <h2 className="text-2xl font-bold text-emerald-400">{t('middleware_guards')}</h2>
+                  <p className="text-zinc-400">{t('middleware_guards_desc')}</p>
+                  <CodeBlock code={`{\n  path: "/dashboard",\n  component: Dashboard,\n  beforeEnter: (to, from, next) => {\n    if (!isLoggedIn()) {\n      next("/login"); // Redirect\n    } else {\n      next(); // Continue\n    }\n  }\n}`} />
+                </section>
+
+                <section className="space-y-4">
+                  <h2 className="text-2xl font-bold text-emerald-400">{t('dynamic_params')}</h2>
+                  <CodeBlock code={`// Route: /user/:id\nfunction UserProfile({ params }) {\n  return <h1>User ID: {params.id}</h1>;\n}`} />
+                </section>
+              </div>
+            )}
+
+            {activeSection === 'ssr' && (
+              <div className="space-y-8">
+                <div>
+                  <h1 className="text-4xl font-bold mb-4 tracking-tight">{t('ssr_title')}</h1>
+                  <p className="text-zinc-400 text-lg leading-relaxed">
+                    {t('ssr_desc')}
+                  </p>
+                </div>
+
+                <section className="space-y-4">
+                  <h2 className="text-2xl font-bold text-emerald-400">{t('render_to_string')}</h2>
+                  <p className="text-zinc-400">{t('render_to_string_desc')}</p>
+                  <CodeBlock code={`import { renderToString } from "nextgenjs/server";\n\nconst html = await renderToString(<App />);\nconsole.log(html); // "<div>...</div>"`} />
+                </section>
+
+                <section className="space-y-4">
+                  <h2 className="text-2xl font-bold text-emerald-400">{t('hydration')}</h2>
+                  <p className="text-zinc-400">{t('hydration_desc')}</p>
+                  <CodeBlock code={`import { hydrate } from "nextgenjs";\n\nhydrate(<App />, document.getElementById("root"));`} />
+                </section>
+              </div>
+            )}
+
+            {activeSection === 'devtools' && (
+              <div className="space-y-8">
+                <div>
+                  <h1 className="text-4xl font-bold mb-4 tracking-tight">{t('devtools_title')}</h1>
+                  <p className="text-zinc-400 text-lg leading-relaxed">
+                    {t('devtools_desc')}
+                  </p>
+                </div>
+
+                <section className="space-y-4">
+                  <h2 className="text-2xl font-bold text-emerald-400">{t('state_tracking')}</h2>
+                  <p className="text-zinc-400">{t('state_tracking_desc')}</p>
+                  <CodeBlock code={`window.addEventListener("nextgen:state:update", (e) => {\n  console.log("State Changed:", e.detail);\n});`} />
+                </section>
+
+                <section className="space-y-4">
+                  <h2 className="text-2xl font-bold text-emerald-400">{t('signal_monitoring')}</h2>
+                  <p className="text-zinc-400">{t('signal_monitoring_desc')}</p>
+                  <CodeBlock code={`window.addEventListener("nextgen:signal:update", (e) => {\n  console.log("Signal Update:", e.detail.id, e.detail.value);\n});`} />
+                </section>
+              </div>
+            )}
+
+            {activeSection === 'ui-library' && (
+               <div className="space-y-8">
+                 <div>
+                   <h1 className="text-4xl font-bold mb-4 tracking-tight">{t('ui_library_title')}</h1>
+                   <p className="text-zinc-400 text-lg leading-relaxed">
+                     {t('ui_library_desc')}
+                   </p>
+                 </div>
+ 
+                 <section className="space-y-6">
+                   <h2 className="text-2xl font-bold text-emerald-400">{t('ui_library_features')}</h2>
+                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                     <div className="p-4 rounded-xl bg-zinc-900/50 border border-zinc-800">
+                       <h4 className="font-bold text-zinc-200 mb-2">{t('ui_library_feature1')}</h4>
+                     </div>
+                     <div className="p-4 rounded-xl bg-zinc-900/50 border border-zinc-800">
+                       <h4 className="font-bold text-zinc-200 mb-2">{t('ui_library_feature2')}</h4>
+                     </div>
+                     <div className="p-4 rounded-xl bg-zinc-900/50 border border-zinc-800">
+                       <h4 className="font-bold text-zinc-200 mb-2">{t('ui_library_feature3')}</h4>
+                     </div>
+                   </div>
+                 </section>
+ 
+                 <section className="space-y-4">
+                   <h2 className="text-2xl font-bold text-emerald-400">Example Usage</h2>
+                   <CodeBlock code={`import { Button, Dialog } from "nextgenjs-ui";\n\nfunction App() {\n  const isOpen = $(false);\n\n  return (\n    <div>\n      <Button click={() => isOpen(true)}>Open Modal</Button>\n      \n      <Dialog open={isOpen()} onClose={() => isOpen(false)}>\n        <h1>Welcome to NextGenUI</h1>\n      </Dialog>\n    </div>\n  );\n}`} />
+                 </section>
+               </div>
+             )}
+
+            {activeSection === 'typescript' && (
+              <div className="space-y-8">
+                <div>
+                  <h1 className="text-4xl font-bold mb-4 tracking-tight">{t('typescript_title')}</h1>
+                  <p className="text-zinc-400 text-lg leading-relaxed">
+                    {t('typescript_desc')}
+                  </p>
+                </div>
+
+                <section className="space-y-4">
+                  <h2 className="text-2xl font-bold text-emerald-400">{t('typescript_jsx')}</h2>
+                  <p className="text-zinc-400">{t('typescript_jsx_desc')}</p>
+                  <CodeBlock code={`declare global {\n  namespace JSX {\n    type Element = Renderable;\n    interface IntrinsicElements {\n      [elementName: string]: any;\n    }\n  }\n}`} />
+                </section>
+
+                <section className="space-y-4">
+                  <h2 className="text-2xl font-bold text-emerald-400">{t('typescript_setup')}</h2>
+                  <p className="text-zinc-400">{t('typescript_setup_desc')}</p>
+                  <CodeBlock code={`{\n  "compilerOptions": {\n    "jsx": "preserve",\n    "jsxImportSource": "nextgenjs",\n    "module": "ESNext",\n    "target": "ESNext"\n  }\n}`} />
                 </section>
               </div>
             )}
@@ -287,55 +405,44 @@ const DocsPage: React.FC<DocsPageProps> = ({
                 <div>
                   <h1 className="text-4xl font-bold mb-4 tracking-tight">{t('roadmap_title')}</h1>
                   <p className="text-zinc-400 text-lg leading-relaxed">
-                    NextGenJS'in geleceği, modern web ekosistemindeki en iyi fikirleri alıp, 
-                    sıfır çalışma zamanı yükü (Zero Runtime) ve maksimum performansla birleştirmektir.
+                    {t('roadmap_desc')}
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="p-8 rounded-2xl bg-zinc-900/30 border border-zinc-800">
-                    <h3 className="text-xl font-bold mb-4 text-emerald-400">GeaJS'den Neler Alabiliriz?</h3>
+                    <h3 className="text-xl font-bold mb-4 text-emerald-400">{t('roadmap_geajs_title')}</h3>
                     <ul className="space-y-3 text-sm text-zinc-400">
-                      <li>• <strong className="text-zinc-200">Zero Concepts:</strong> Sinyalleri veya hook'ları öğrenmeye gerek kalmadan, standart sınıfları ve fonksiyonları reaktif hale getiren derleyici mimarisi.</li>
-                      <li>• <strong className="text-zinc-200">Built-in UI:</strong> 35+ erişilebilir ve optimize edilmiş bileşen (Dialog, Menu, Tab vb.).</li>
-                      <li>• <strong className="text-zinc-200">Mobile Primitives:</strong> iOS tarzı pürüzsüz geçişler ve mobil odaklı bileşenler.</li>
+                      <li>• <strong className="text-zinc-200">Zero Concepts:</strong> {t('roadmap_geajs_item1')}</li>
+                      <li>• <strong className="text-zinc-200">Built-in UI:</strong> {t('roadmap_geajs_item2')}</li>
+                      <li>• <strong className="text-zinc-200">Mobile Primitives:</strong> {t('roadmap_geajs_item3')}</li>
                     </ul>
                   </div>
 
                   <div className="p-8 rounded-2xl bg-zinc-900/30 border border-zinc-800">
-                    <h3 className="text-xl font-bold mb-4 text-orange-400">Svelte'den Neler Alabiliriz?</h3>
+                    <h3 className="text-xl font-bold mb-4 text-orange-400">{t('roadmap_svelte_title')}</h3>
                     <ul className="space-y-3 text-sm text-zinc-400">
-                      <li>• <strong className="text-zinc-200">Transition Engine:</strong> Yerleşik animasyon ve geçiş (transition) sistemi.</li>
-                      <li>• <strong className="text-zinc-200">Syntax Simplicity:</strong> Yazım kolaylığı ve daha az kodla daha çok iş yapma felsefesi.</li>
+                      <li>• <strong className="text-zinc-200">Transition Engine:</strong> {t('roadmap_svelte_item1')}</li>
+                      <li>• <strong className="text-zinc-200">Syntax Simplicity:</strong> {t('roadmap_svelte_item2')}</li>
                     </ul>
                   </div>
 
                   <div className="p-8 rounded-2xl bg-zinc-900/30 border border-zinc-800">
-                    <h3 className="text-xl font-bold mb-4 text-blue-400">SolidJS'den Neler Alabiliriz?</h3>
+                    <h3 className="text-xl font-bold mb-4 text-blue-400">{t('roadmap_solid_title')}</h3>
                     <ul className="space-y-3 text-sm text-zinc-400">
-                      <li>• <strong className="text-zinc-200">Resource Management:</strong> Asenkron veriler için optimize edilmiş sinyal yapıları.</li>
-                      <li>• <strong className="text-zinc-200">Fine-grained Arrays:</strong> Büyük listelerin cerrahi hassasiyette (surgical) güncellenmesi.</li>
+                      <li>• <strong className="text-zinc-200">Resource Management:</strong> {t('roadmap_solid_item1')}</li>
+                      <li>• <strong className="text-zinc-200">Fine-grained Arrays:</strong> {t('roadmap_solid_item2')}</li>
                     </ul>
                   </div>
 
                   <div className="p-8 rounded-2xl bg-zinc-900/30 border border-zinc-800">
-                    <h3 className="text-xl font-bold mb-4 text-emerald-500">Vue & React'tan Neler Alabiliriz?</h3>
+                    <h3 className="text-xl font-bold mb-4 text-emerald-500">{t('roadmap_vue_react_title')}</h3>
                     <ul className="space-y-3 text-sm text-zinc-400">
-                      <li>• <strong className="text-zinc-200">Developer Experience (DX):</strong> Gelişmiş DevTools ve hata ayıklama araçları.</li>
-                      <li>• <strong className="text-zinc-200">Ecosystem:</strong> Geniş eklenti desteği ve topluluk tarafından üretilen şablonlar.</li>
+                      <li>• <strong className="text-zinc-200">Developer Experience (DX):</strong> {t('roadmap_vue_react_item1')}</li>
+                      <li>• <strong className="text-zinc-200">Ecosystem:</strong> {t('roadmap_vue_react_item2')}</li>
                     </ul>
                   </div>
                 </div>
-
-                <section className="space-y-4 pt-8">
-                  <h2 className="text-2xl font-bold text-emerald-400">NextGenJS'de Ne Eksik?</h2>
-                  <div className="p-6 rounded-xl bg-red-500/5 border border-red-500/10 text-sm text-zinc-400 space-y-3">
-                    <p>❌ <strong className="text-zinc-200">SSR/SSG Desteği:</strong> Henüz tam bir meta-framework (Next.js/Nuxt gibi) yapısı yok.</p>
-                    <p>❌ <strong className="text-zinc-200">DevTools:</strong> Browser üzerinden state'i izleme imkanı eksik.</p>
-                    <p>❌ <strong className="text-zinc-200">Animasyon Kütüphanesi:</strong> Yerleşik bir animasyon motoru henüz mevcut değil.</p>
-                    <p>❌ <strong className="text-zinc-200">Advanced Routing:</strong> Middleware ve iç içe rotalar (nested routes) için daha fazla geliştirme gerekiyor.</p>
-                  </div>
-                </section>
               </div>
             )}
 
@@ -363,7 +470,7 @@ const DocsPage: React.FC<DocsPageProps> = ({
                 }}
                 className={`flex items-center gap-2 text-zinc-500 hover:text-white transition-colors ${activeSection === sections[0].id ? 'invisible' : ''}`}
               >
-                <ArrowLeft className="w-4 h-4" /> Previous
+                <ArrowLeft className="w-4 h-4" /> {t('previous')}
               </button>
               <button 
                 onClick={() => {
@@ -372,7 +479,7 @@ const DocsPage: React.FC<DocsPageProps> = ({
                 }}
                 className={`flex items-center gap-2 text-emerald-400 hover:text-emerald-300 transition-colors ${activeSection === sections[sections.length - 1].id ? 'invisible' : ''}`}
               >
-                Next <ArrowRight className="w-4 h-4" />
+                {t('next')} <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </motion.div>
@@ -381,13 +488,13 @@ const DocsPage: React.FC<DocsPageProps> = ({
 
       {/* Right Sidebar (On this page) */}
       <aside className="w-64 hidden xl:block fixed right-0 top-16 bottom-0 px-6 py-12">
-        <h4 className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-4">On this page</h4>
+        <h4 className="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-4">{t('on_this_page')}</h4>
         <ul className="space-y-3 text-sm font-medium">
-          <li><a href="#" className="text-emerald-400">Play Online</a></li>
-          <li><a href="#" className="text-zinc-500 hover:text-zinc-300 transition-colors">New Project</a></li>
-          <li><a href="#" className="text-zinc-500 hover:text-zinc-300 transition-colors">Prerequisites</a></li>
-          <li><a href="#" className="text-zinc-500 hover:text-zinc-300 transition-colors">Development Server</a></li>
-          <li><a href="#" className="text-zinc-500 hover:text-zinc-300 transition-colors">Next Steps</a></li>
+          <li><a href="#" className="text-emerald-400">{t('play_online')}</a></li>
+          <li><a href="#" className="text-zinc-500 hover:text-zinc-300 transition-colors">{t('new_project')}</a></li>
+          <li><a href="#" className="text-zinc-500 hover:text-zinc-300 transition-colors">{t('prerequisites')}</a></li>
+          <li><a href="#" className="text-zinc-500 hover:text-zinc-300 transition-colors">{t('dev_server')}</a></li>
+          <li><a href="#" className="text-zinc-500 hover:text-zinc-300 transition-colors">{t('next_steps')}</a></li>
         </ul>
       </aside>
     </div>

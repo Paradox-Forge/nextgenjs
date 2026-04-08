@@ -24,6 +24,7 @@ declare class ReactiveComputation {
 declare class ReactiveValue<T> implements Dependency {
     private value;
     subscribers: Set<ReactiveComputation>;
+    private id;
     constructor(value: T);
     get(): T;
     set(next: T | ((current: T) => T)): T;

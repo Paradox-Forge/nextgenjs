@@ -35,6 +35,15 @@ export function state(source) {
             const result = Reflect.set(target, key, rawValue, target);
             if (!Object.is(previous, rawValue)) {
                 triggerProperty(target, key);
+                // DevTools Hook
+                if (window.__NEXTGEN_DEVTOOLS__) {
+                    window.__NEXTGEN_DEVTOOLS__.emit("state:update", {
+                        target,
+                        key,
+                        value: rawValue,
+                        previous
+                    });
+                }
                 // If it's a new property, trigger keys update
                 if (previous === undefined) {
                     triggerProperty(target, "_keys");

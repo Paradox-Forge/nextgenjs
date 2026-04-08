@@ -1,5 +1,4 @@
 export * from "./core/index.js";
-export * from "./runtime/jsx-runtime.js";
 
 import type { Renderable } from "./runtime/vnode.js";
 
@@ -12,11 +11,11 @@ declare global {
     }
 
     interface ElementChildrenAttribute {
-      children: {};
+      children: any;
     }
 
     interface IntrinsicElements {
-      [elementName: string]: Record<string, unknown>;
+      [elementName: string]: any;
     }
   }
 }

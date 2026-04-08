@@ -8,8 +8,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "nextgenjs": "^1.2.1",
-    "nextgenjs-compiler": "^1.2.1"
+    "nextgenjs": "*",
+    "nextgenjs-compiler": "*"
   },
   "devDependencies": {
     "vite": "^6.3.5",

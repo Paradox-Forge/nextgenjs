@@ -82,10 +82,25 @@ class ReactiveComputation {
   }
 }
 
+// DevTools Hooks
+const __NEXTGEN_DEVTOOLS__ = typeof window !== "undefined" ? ((window as any).__NEXTGEN_DEVTOOLS__ = (window as any).__NEXTGEN_DEVTOOLS__ || {
+  signals: new Map(),
+  computations: new Set(),
+  emit: (event: string, data: any) => {
+    window.dispatchEvent(new CustomEvent(`nextgen:${event}`, { detail: data }));
+  }
+}) : null;
+
 class ReactiveValue<T> implements Dependency {
   subscribers = new Set<Subscriber>();
+  private id = Math.random().toString(36).substr(2, 9);
 
-  constructor(private value: T) {}
+  constructor(private value: T) {
+    if (__NEXTGEN_DEVTOOLS__) {
+      __NEXTGEN_DEVTOOLS__.signals.set(this.id, { value });
+      __NEXTGEN_DEVTOOLS__.emit("signal:create", { id: this.id, value });
+    }
+  }
 
   get(): T {
     if (activeComputation) {
@@ -104,6 +119,12 @@ class ReactiveValue<T> implements Dependency {
     }
 
     this.value = resolved as T;
+    
+    if (__NEXTGEN_DEVTOOLS__) {
+      __NEXTGEN_DEVTOOLS__.signals.set(this.id, { value: this.value });
+      __NEXTGEN_DEVTOOLS__.emit("signal:update", { id: this.id, value: this.value });
+    }
+
     this.flush();
     return this.value;
   }

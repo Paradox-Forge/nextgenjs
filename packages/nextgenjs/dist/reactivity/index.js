@@ -58,11 +58,24 @@ class ReactiveComputation {
         this.deps.clear();
     }
 }
+// DevTools Hooks
+const __NEXTGEN_DEVTOOLS__ = typeof window !== "undefined" ? (window.__NEXTGEN_DEVTOOLS__ = window.__NEXTGEN_DEVTOOLS__ || {
+    signals: new Map(),
+    computations: new Set(),
+    emit: (event, data) => {
+        window.dispatchEvent(new CustomEvent(`nextgen:${event}`, { detail: data }));
+    }
+}) : null;
 class ReactiveValue {
     value;
     subscribers = new Set();
+    id = Math.random().toString(36).substr(2, 9);
     constructor(value) {
         this.value = value;
+        if (__NEXTGEN_DEVTOOLS__) {
+            __NEXTGEN_DEVTOOLS__.signals.set(this.id, { value });
+            __NEXTGEN_DEVTOOLS__.emit("signal:create", { id: this.id, value });
+        }
     }
     get() {
         if (activeComputation) {
@@ -76,6 +89,10 @@ class ReactiveValue {
             return this.value;
         }
         this.value = resolved;
+        if (__NEXTGEN_DEVTOOLS__) {
+            __NEXTGEN_DEVTOOLS__.signals.set(this.id, { value: this.value });
+            __NEXTGEN_DEVTOOLS__.emit("signal:update", { id: this.id, value: this.value });
+        }
         this.flush();
         return this.value;
     }
